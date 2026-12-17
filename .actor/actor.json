@@ -1,0 +1,45 @@
+{
+ "actorSpecification": 1,
+ "categories": [
+  "AUTOMATION",
+  "BUSINESS",
+  "DEVELOPER_TOOLS"
+ ],
+ "defaultRunOptions": {
+  "memoryMbytes": 512
+ },
+ "description": "Monitor any iOS app's App Store reviews across up to ~30 storefronts at once \u2014 deduplicated, with developer replies where Apple exposes them \u2014 plus keyword rank per storefront. Scheduled runs deliver only new reviews. No Apple account or API key.",
+ "dockerfile": "../Dockerfile",
+ "inputSchema": "./input_schema.json",
+ "meta": {
+  "description": "Pay-per-event: $0.001 per delivered review (event 'review') + $0.005 per app x storefront feed successfully read (event 'app-check'). Already-seen reviews and unreadable feeds are not charged."
+ },
+ "name": "app-store-reviews-monitor",
+ "outputSchema": "./output_schema.json",
+ "pricingInfos": [
+  {
+   "pricingModel": "PAY_PER_EVENT",
+   "pricingPerEvent": {
+    "actorChargeEvents": {
+     "app-check": {
+      "eventDescription": "One app x storefront review feed successfully read in this run. Charged even when nothing is new, so scheduled monitoring runs still work. Feeds that cannot be read are never charged.",
+      "eventPriceUsd": 0.005,
+      "eventTitle": "App feed checked"
+     },
+     "review": {
+      "eventDescription": "One App Store review written to the dataset. Reviews filtered out by the only-new (delta) mode are not charged.",
+      "eventPriceUsd": 0.001,
+      "eventTitle": "Review delivered",
+      "isPrimaryEvent": true
+     }
+    }
+   }
+  }
+ ],
+ "readme": "../README.md",
+ "storages": {
+  "dataset": "./dataset_schema.json"
+ },
+ "title": "App Store Reviews & Rank Monitor \u2014 Multi-Storefront, Only New",
+ "version": "1.0"
+}
